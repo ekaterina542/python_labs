@@ -10,10 +10,7 @@ def check_sorting(fn, trials=100):
     checks = 0
 
     for _ in range(trials):
-        nums = [
-            random.randint(-100, 100)
-            for _ in range(random.randint(0, 50))
-        ]
+        nums = [random.randint(-100, 100) for _ in range(random.randint(0, 50))]
 
         original = nums.copy()
 
@@ -31,10 +28,7 @@ def check_search():
     checks = 0
 
     for _ in range(100):
-        nums = [
-            random.randint(-100, 100)
-            for _ in range(random.randint(0, 50))
-        ]
+        nums = [random.randint(-100, 100) for _ in range(random.randint(0, 50))]
 
         x = random.randint(-100, 100)
 
@@ -49,12 +43,7 @@ def check_search():
         sorted_nums = sorted(nums)
 
         if sorted_nums:
-            queries = [
-                x,
-                sorted_nums[0],
-                sorted_nums[-1],
-                sorted_nums[-1] + 1
-            ]
+            queries = [x, sorted_nums[0], sorted_nums[-1], sorted_nums[-1] + 1]
         else:
             queries = [x, 0]
 
@@ -79,10 +68,7 @@ def check_two_sum(trials=100):
     checks = 0
 
     for _ in range(trials):
-        nums = [
-            random.randint(-100, 100)
-            for _ in range(random.randint(0, 50))
-        ]
+        nums = [random.randint(-100, 100) for _ in range(random.randint(0, 50))]
 
         if len(nums) >= 2 and random.random() < 0.5:
             i, j = random.sample(range(len(nums)), 2)

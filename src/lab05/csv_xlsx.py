@@ -5,11 +5,8 @@ from openpyxl import Workbook
 
 def csv_to_xlsx(csv_path: str, xlsx_path: str) -> None:
     """
-    Преобразует CSV-файл в XLSX.
-    Первая строка CSV содержит заголовки.
-    Лист называется Sheet1.
-    Ширина столбцов подбирается по длине текста,
-    но составляет не менее 8 символов.
+    Преобразует CSV-файл в XLSX. Первая строка CSV содержит заголовки. Лист называется Sheet1. 
+    Ширина столбцов подбирается по длине текста,но составляет не менее 8 символов.
     Кодировка исходного файла — UTF-8.
     """
     source = Path(csv_path)
@@ -50,3 +47,7 @@ def csv_to_xlsx(csv_path: str, xlsx_path: str) -> None:
 
     workbook.save(destination)
     workbook.close()
+
+
+# python3 -m src.lab05.json_csv
+# python3 -m src.lab05.csv_xlsx

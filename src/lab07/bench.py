@@ -1,110 +1,95 @@
 import random
-import time
-from pathlib import Path
+import timeit
 
-from .search import (linear_search, binary_search, two_sum_brute, two_sum_fast)
-from .sorting import (bubble_sort, insertion_sort, selection_sort)
 from src.lab04.io_txt_csv import write_csv
+from src.lab07.search import linear_search, binary_search, two_sum_brute, two_sum_fast
+from src.lab07.sorting import bubble_sort, insertion_sort, selection_sort
+
+LIMIT_N = 10_000  
 
 
-def measure_time(fn, *args):
-    """Измеряет время выполнения функции в секундах."""
-    start = time.perf_counter()
-    result = fn(*args)
-    elapsed = time.perf_counter() - start
+def make_data(n):
+    """Случайный список из n чисел (seed задан один раз в main)."""
+    return [random.randint(0, 10 * n) for _ in range(n)]
 
-    return result, elapsed
+
+def bench_sorts(n):
+    data = make_data(n)
+    rows = []
+    t = timeit.timeit(lambda: sorted(data), number=1)
+    rows.append(("sort", n, "sorted", t))
+    for name, fn in (("bubble", bubble_sort), ("insertion", insertion_sort), ("selection", selection_sort)):
+        if n > LIMIT_N:
+            rows.append(("sort", n, name, "> 60 с")) 
+        else:
+            t = timeit.timeit(lambda: fn(data), number=1)
+            rows.append(("sort", n, name, t))
+    return rows
+
+
+def bench_search(n=100_000, queries=10_000):
+    data = make_data(n)
+    xs = [random.choice(data) for _ in range(queries)]  
+    rows = []
+
+    def run_linear():
+        for x in xs:
+            linear_search(data, x)
+
+    t_lin = timeit.timeit(run_linear, number=1)
+    rows.append(("search", n, "linear", t_lin))
+
+    t_sort = timeit.timeit(lambda: sorted(data), number=1)
+    sorted_data = sorted(data)
+
+    def run_binary():
+        for x in xs:
+            binary_search(sorted_data, x)
+
+    t_bin = timeit.timeit(run_binary, number=1)
+    rows.append(("search", n, "binary", t_bin))
+    rows.append(("search", n, "sorted_for_binary", t_sort))
+    rows.append(("search", n, "binary+sort", t_bin + t_sort))
+    return rows
+
+
+def bench_two_sum(n):
+    data = [random.randint(0, 10**12) for _ in range(n)]
+    target = data[-2] + data[-1] 
+    rows = []
+    t = timeit.timeit(lambda: two_sum_brute(data, target), number=1)
+    rows.append(("two_sum", n, "brute", t))
+    t = timeit.timeit(lambda: two_sum_fast(data, target), number=1)
+    rows.append(("two_sum", n, "fast", t))
+    return rows
 
 
 def print_table(rows):
-    """Выводит результаты в виде таблицы."""
-    widths = [max(len(str(row[i])) for row in rows) for i in range(3)]
-
-    for row in rows:
-        print(
-            f"{str(row[0]):<{widths[0]}} | "
-            f"{str(row[1]):<{widths[1]}} | "
-            f"{str(row[2]):>{widths[2]}}"
-        )
+    print(f"{'task':<10} | {'n':>8} | {'impl':<18} | {'seconds':>10}")
+    print("-" * 50)
+    for task, n, impl, sec in rows:
+        if isinstance(sec, float):
+            sec = f"{sec:.6f}"
+        print(f"{task:<10} | {n:>8} | {impl:<18} | {sec:>10}")
 
 
-def run_benchmarks():
-    """Запускает измерения времени работы алгоритмов."""
+def main():
     random.seed(42)
+    rows = []
+    for n in (1_000, 10_000, 100_000):
+        rows += bench_sorts(n)
+    rows += bench_search()
+    for n in (1_000, 10_000):
+        rows += bench_two_sum(n)
 
-    results = [
-        ["Алгоритм", "Размер", "Время (сек)"]
-    ]
-
-    # Сортировки
-    sorting_functions = [bubble_sort, insertion_sort, selection_sort]
-
-    for n in [1000, 10000, 100000]:
-        nums = [
-            random.randint(-100000, 100000)
-            for _ in range(n)
-        ]
-
-        for fn in sorting_functions:
-            if n == 100000 and fn != bubble_sort and fn != insertion_sort:
-                continue
-
-            if n == 100000:
-                results.append([fn.__name__, n, "> 60"])
-                continue
-
-            _, elapsed = measure_time(fn, nums)
-            results.append([fn.__name__, n, f"{elapsed:.6f}"])
-
-    # Поиск
-    nums = [
-        random.randint(-100000, 100000)
-        for _ in range(100000)
-    ]
-
-    queries = [
-        random.choice(nums)
-        for _ in range(10000)
-    ]
-
-    _, linear_time = measure_time(
-        lambda: [linear_search(nums, x) for x in queries]
-    )
-
-    results.append(["linear_search", 10000, f"{linear_time:.6f}"])
-
-    sorted_nums, sort_time = measure_time(sorted, nums)
-
-    results.append(["sort for binary", 100000, f"{sort_time:.6f}"])
-
-    _, binary_time = measure_time(
-        lambda: [binary_search(sorted_nums, x) for x in queries]
-    )
-
-    results.append(["binary_search", 10000, f"{binary_time:.6f}"])
-
-    # Two Sum
-    for n in [1000, 10000]:
-        nums = list(range(n))
-        target = nums[-1] + nums[-2]
-
-        _, brute_time = measure_time(two_sum_brute, nums, target)
-        _, fast_time = measure_time(two_sum_fast, nums, target)
-
-        results.append(["two_sum_brute", n, f"{brute_time:.6f}"])
-        results.append(["two_sum_fast", n, f"{fast_time:.6f}"])
-
-    # Вывод таблицы
-    print_table(results)
-
-    # Сохранение в CSV
-    output_path = Path("data/lab07/bench.csv")
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    write_csv(results, output_path)
-
-    print(f"\nРезультаты сохранены в {output_path}")
+    print_table(rows)
+    csv_rows = []
+    for task, n, impl, sec in rows:
+        if isinstance(sec, float):
+            sec = f"{sec:.6f}"
+        csv_rows.append((task, n, impl, sec))
+    write_csv(csv_rows, "data/lab07/bench.csv", header=("task", "n", "impl", "seconds"))
 
 
 if __name__ == "__main__":
-    run_benchmarks()
+    main()
