@@ -238,7 +238,9 @@ if __name__ == "__main__":
 ## проверки
 ### 1. просмотр судентов с помощью команды `python3 -m src.lab09.cli_students list`
 
+
 <img width="514" height="25" alt="вывод списка" src="https://github.com/user-attachments/assets/7ce7a7c6-c019-4862-8464-ab81679a6be4" />
+
 
 csv файл
 ```
@@ -246,7 +248,9 @@ csv файл
 ```
 ### 2. добавление студента с помощью команды `python3 -m src.lab09.cli_students add --fio "Петров Петр" --birthdate 2007-05-15 --group "БИВТ-26-6-1" --gpa 4.7`
 
+
 <img width="965" height="24" alt="добавление студента" src="https://github.com/user-attachments/assets/0af73a4e-8579-4529-84cb-507392a2a1ec" />
+
 
 csv файл
 ```
@@ -256,15 +260,21 @@ csv файл
 
 ### 3. сортировка по GPA с помощью команды `python3 -m src.lab09.cli_students list --sort gpa`
 
+
 <img width="597" height="38" alt="сортировка гпа" src="https://github.com/user-attachments/assets/5c43f554-f0df-4999-bf45-f0eebac9e037" />
+
 
 ### 4. поиск студента с помощью команды `python3 -m src.lab09.cli_students find --q "Петр"`
 
+
 <img width="580" height="25" alt="поиск" src="https://github.com/user-attachments/assets/90fca571-c3bf-45c0-904d-45d12844a649" />
+
 
 ### 5. обновление GPA с помощью команды `python3 -m src.lab09.cli_students update --fio "Петров Петр" --gpa 4.9`
 
+
 <img width="704" height="26" alt="обновление" src="https://github.com/user-attachments/assets/4b3552b1-0297-4ef0-8d4f-c5c0a240a182" />
+
 
 csv файл
 ```
@@ -274,7 +284,9 @@ csv файл
 
 ### 6. удаление студента с помощью команды `python3 -m src.lab09.cli_students remove --fio "Петров Петр"`
 
+
 <img width="670" height="26" alt="удаление" src="https://github.com/user-attachments/assets/c97cf6f3-53eb-4eb1-84e9-1668b89f4b36" />
+
 
 csv файл
 ```
