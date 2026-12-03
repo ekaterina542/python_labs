@@ -159,3 +159,131 @@ def students_from_json(path):
 
 ### `students_from_json(path)`
 сначала функция открывает json-файл для чтения с кодировкой utf-8 и загружает данные с помощью json.load(). затем проверяет, что загруженные данные являются списком. после этого с помощью цикла for проходит по всем записям, используя enumerate() для получения номера каждой записи. каждая запись передаётся в student_from_dict(), которая проверяет данные и создаёт словарь студента. если возникает ошибка, функция останавливает загрузку и выводит номер записи и причину ошибки. если все записи корректны, возвращается список студентов.
+
+## примеры запуска
+### models.py
+```python
+from datetime import date
+
+from src.lab08.models import (
+    make_student,
+    validate_student,
+    student_age,
+    format_student,
+    student_to_dict,
+    student_from_dict
+)
+from src.lab08.serialize import students_to_json, students_from_json
+
+
+def main():
+    s = make_student("Сидоров Пётр Олегович", "2007-09-20", "БИВТ-26-6-1", 4)
+    print("Создан студент:", s)
+
+    # 1. форматирование
+    print("Форматирование:", format_student(s))
+
+    # 2. возраст до и после дня рождения
+    print("Возраст:", student_age(s, date(2026, 9, 19)), student_age(s, date(2026, 9, 20)))
+
+    # 3. проверка записи и преобразование словаря
+    validate_student(s)
+    print("Проверка студента: OK")
+
+    d = student_to_dict(s)
+    print("Копия словаря:", d)
+    print("Студент из словаря:", student_from_dict(d))
+
+    # 4. неверная дата и gpa = 7
+    for args in (
+        ("Иванов Иван Иванович", "2003-02-30", "БИВТ-26-6-1", 4.0),
+        ("Иванов Иван Иванович", "2007-05-14", "БИВТ-26-6-1", 7)
+    ):
+        try:
+            make_student(*args)
+        except ValueError as e:
+            print("ValueError:", e)
+
+    # 5. сохранение и загрузка JSON
+    students = students_from_json("data/lab08/students_input.json")
+    students_to_json(students, "data/lab08/students_output.json")
+    loaded = students_from_json("data/lab08/students_output.json")
+    print("Загружено студентов:", len(loaded))
+
+    # 6. загрузка файла с неправильными данными
+    try:
+        students_from_json("data/lab08/students_bad.json")
+    except ValueError as e:
+        print("Ошибка загрузки:", e)
+
+
+if __name__ == "__main__":
+    main()
+```
+вывод в терминале:
+
+<img width="752" height="134" alt="08 mod" src="https://github.com/user-attachments/assets/4b093003-de90-48d1-9b63-c6633e4e497a" />
+
+### serialize.py
+
+```python
+def main():
+    # корректные записи
+    students = students_from_json("data/lab08/students_input.json")
+    for s in students:
+        print(format_student(s))
+    students_to_json(students, "data/lab08/students_output.json")
+    print("Записано:", len(students), "записей в students_output.json")
+
+
+    # некорректные записи
+    g = students_from_json("data/lab08/students_bad.json")
+    print("Прочитано валидных:", len(g))
+
+
+if __name__ == "__main__":
+    main()
+```
+вывод в терминал: 
+
+<img width="736" height="131" alt="Снимок экрана — 2026-12-03 в 10 26 58 AM" src="https://github.com/user-attachments/assets/6d3e46db-db20-4363-8fa1-8fc8c59e337a" />
+
+#### students_input.json
+```
+[
+  {"fio": "Иванов Иван Иванович", "birthdate": "2007-05-14", "group": "БИВТ-26-6-1", "gpa": 4.3},
+  {"fio": "Петров Петр Петрович", "birthdate": "2006-10-20", "group": "БИВТ-26-6-1", "gpa": 4.7},
+  {"fio": "Сидорова Анна Сергеевна", "birthdate": "2007-03-08", "group": "БИВТ-26-6-1", "gpa": 3.9},
+  {"fio": "Смирнов Алексей Дмитриевич", "birthdate": "2006-12-15", "group": "БИВТ-26-6-1", "gpa": 5}
+]
+```
+
+#### students_output.json
+```
+[
+  {
+    "fio": "Иванов Иван Иванович",
+    "birthdate": "2007-05-14",
+    "group": "БИВТ-26-6-1",
+    "gpa": 4.3
+  },
+  {
+    "fio": "Петров Петр Петрович",
+    "birthdate": "2006-10-20",
+    "group": "БИВТ-26-6-1",
+    "gpa": 4.7
+  },
+  {
+    "fio": "Сидорова Анна Сергеевна",
+    "birthdate": "2007-03-08",
+    "group": "БИВТ-26-6-1",
+    "gpa": 3.9
+  },
+  {
+    "fio": "Смирнов Алексей Дмитриевич",
+    "birthdate": "2006-12-15",
+    "group": "БИВТ-26-6-1",
+    "gpa": 5.0
+  }
+]
+```
